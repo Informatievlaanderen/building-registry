@@ -1,3 +1,10 @@
+## [6.6.2](https://github.com/informatievlaanderen/building-registry/compare/v6.6.1...v6.6.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* **feed:** add cloudevent when position changed more than a cm ([2bdc705](https://github.com/informatievlaanderen/building-registry/commit/2bdc7051cad8921815af124700cb2a9df9e43c80))
+
 ## [6.6.1](https://github.com/informatievlaanderen/building-registry/compare/v6.6.0...v6.6.1) (2026-11-25)
 
 
