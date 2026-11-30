@@ -1,3 +1,10 @@
+## [6.6.3](https://github.com/informatievlaanderen/building-registry/compare/v6.6.2...v6.6.3) (2026-11-30)
+
+
+### Bug Fixes
+
+* **lambert:** ensurelambert now use valid overload ([5b8a5d5](https://github.com/informatievlaanderen/building-registry/commit/5b8a5d5e385ee96556559ec01538977f9f97f2ac))
+
 ## [6.6.2](https://github.com/informatievlaanderen/building-registry/compare/v6.6.1...v6.6.2) (2026-11-30)
 
 
