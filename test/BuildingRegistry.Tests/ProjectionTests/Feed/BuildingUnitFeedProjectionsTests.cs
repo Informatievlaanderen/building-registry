@@ -9,6 +9,7 @@ namespace BuildingRegistry.Tests.ProjectionTests.Feed
     using Be.Vlaanderen.Basisregisters.GrAr.ChangeFeed;
     using Be.Vlaanderen.Basisregisters.GrAr.Common;
     using Be.Vlaanderen.Basisregisters.GrAr.Common.NetTopology;
+    using Be.Vlaanderen.Basisregisters.GrAr.CrsTransform;
     using Be.Vlaanderen.Basisregisters.GrAr.Oslo;
     using Be.Vlaanderen.Basisregisters.GrAr.Oslo.Gebouweenheid;
     using Be.Vlaanderen.Basisregisters.GrAr.Oslo.Gml;
@@ -2039,6 +2040,81 @@ namespace BuildingRegistry.Tests.ProjectionTests.Feed
                             BuildingGeometryCrsWasChanged.EventName,
                             It.IsAny<string>()),
                         Times.Never);
+                });
+        }
+
+        /// <summary>
+        /// A unit that was already derived gets the centre the aggregate recomputes on the transformed
+        /// geometry, which need not be the Lambert 2008 position the feed published for it. Any difference
+        /// at centimetre precision is published, so the feed ends up where the API is; only an identical
+        /// position stays silent. Compared in Lambert 2008. See ADR 0007.
+        /// </summary>
+        [Theory]
+        [InlineData(0, 0, false)]
+        [InlineData(0.01, 0, true)]
+        [InlineData(0, -0.01, true)]
+        [InlineData(0.01, 0.01, true)]
+        [InlineData(0.02, 0, true)]
+        [InlineData(1.5, 2.3, true)]
+        public async Task WhenAlreadyDerivedBuildingUnitPositionMoved_ThenACloudEventIsProducedOnAnyChange(
+            double offsetX,
+            double offsetY,
+            bool expectCloudEvent)
+        {
+            _fixture.Customize(new WithValidExtendedWkbPoint());
+
+            var buildingWasPlannedV2 = _fixture.Create<BuildingWasPlannedV2>();
+            var buildingUnitWasPlannedV2 = _fixture.Create<BuildingUnitWasPlannedV2>()
+                .WithGeometryMethod(BuildingUnitPositionGeometryMethod.DerivedFromObject);
+            var buildingUnitPersistentLocalId =
+                new BuildingUnitPersistentLocalId(buildingUnitWasPlannedV2.BuildingUnitPersistentLocalId);
+
+            // What the feed published as the Lambert 2008 position of the planned (Lambert 72) unit.
+            // WithValidExtendedWkbPoint plans the unit at GeometryHelper.ValidPointInPolygon.
+            var publishedLambert2008 = GeometryHelper.ValidPointInPolygon
+                .TransformFromLambert72To08(roundingPrecision: 2)
+                .Coordinate;
+            var recomputedCentre = NtsGeometryFactory.CreateGeometryFactoryLambert2008().CreatePoint(
+                new NetTopologySuite.Geometries.Coordinate(
+                    Math.Round(publishedLambert2008.X + offsetX, 2),
+                    Math.Round(publishedLambert2008.Y + offsetY, 2)));
+
+            var buildingGeometryCrsWasChanged = new BuildingGeometryCrsWasChanged(
+                new BuildingPersistentLocalId(buildingWasPlannedV2.BuildingPersistentLocalId),
+                [buildingUnitPersistentLocalId],
+                [],
+                _fixture.Create<ExtendedWkbGeometry>(),
+                new ExtendedWkbGeometry(WkbWriter.Instance.Write(recomputedCentre)));
+            ((ISetProvenance)buildingGeometryCrsWasChanged).SetProvenance(_fixture.Create<Provenance>());
+
+            var position = 1L;
+
+            await Sut
+                .Given(CreateEnvelope(buildingWasPlannedV2, position),
+                    CreateEnvelope(buildingUnitWasPlannedV2, position + 1),
+                    CreateEnvelope(buildingGeometryCrsWasChanged, position + 2))
+                .Then(async context =>
+                {
+                    var document = await context.BuildingUnitDocuments.FindAsync((int)buildingUnitPersistentLocalId);
+                    document.Should().NotBeNull();
+                    document!.Document.ExtendedWkbGeometry.Should().Be(buildingGeometryCrsWasChanged.ExtendedWkbGeometryBuildingUnits);
+
+                    document.LastChangedOn.Should().Be(expectCloudEvent
+                        ? buildingGeometryCrsWasChanged.Provenance.Timestamp
+                        : buildingUnitWasPlannedV2.Provenance.Timestamp);
+
+                    ChangeFeedServiceMock.Verify(x => x.CreateCloudEventWithData(
+                            It.IsAny<long>(),
+                            It.IsAny<DateTimeOffset>(),
+                            It.IsAny<string>(),
+                            It.IsAny<string>(),
+                            It.IsAny<DateTimeOffset>(),
+                            It.IsAny<List<string>>(),
+                            It.Is<List<BaseRegistriesCloudEventAttribute>>(attrs =>
+                                attrs.Count == 1 && attrs.Single().Name == BuildingUnitAttributeNames.Position),
+                            BuildingGeometryCrsWasChanged.EventName,
+                            It.IsAny<string>()),
+                        expectCloudEvent ? Times.Once() : Times.Never());
                 });
         }
 

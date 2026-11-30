@@ -164,19 +164,28 @@ namespace BuildingRegistry.Projections.Feed.BuildingUnitFeed
                 {
                     var document = await FindDocument(context, buildingUnitPersistentLocalId, ct);
                     var oldGeometryMethod = document.Document.GeometryMethod;
-                    var oldPositionValues = CreatePositionValues(GmlHelpers.ParseGeometry(document.Document.ExtendedWkbGeometry));
+
+                    var oldGeometry = GmlHelpers.ParseGeometry(document.Document.ExtendedWkbGeometry);
+                    var oldPositionValues = CreatePositionValues(oldGeometry);
+                    var hasBecomeDerived = becameDerived.Contains(buildingUnitPersistentLocalId);
 
                     document.Document.ExtendedWkbGeometry = message.Message.ExtendedWkbGeometryBuildingUnits!;
                     document.Document.PositionAsGml = geometry.ConvertToGml(false);
 
-                    // A unit that was already derived holds the position this event re-expresses: the
-                    // document is updated silently. One that became derived changed both its position and
-                    // its geometry method, which is a change consumers have to see. See ADR 0007.
+                    // A unit that became derived changed both its position and its geometry method, which is
+                    // a change consumers have to see. A unit that was already derived is only re-expressed
+                    // and stays silent - unless the recomputed centre lands somewhere else than the Lambert
+                    // 2008 position the feed already published for it. The aggregate recomputes the centre on
+                    // the transformed geometry rather than transforming the old one, and a derived position
+                    // in the event store is not always the current centre to begin with, so the two can
+                    // differ. Publishing that difference keeps the feed in line with what the API serves.
+                    // See ADR 0007.
                     //
                     // A removed unit is silent either way: it is not in the feed, so its document is kept
                     // current without anything being published about it. The aggregate does not re-derive
                     // removed units, so this is a guard rather than a case that arises.
-                    if (document.IsRemoved || !becameDerived.Contains(buildingUnitPersistentLocalId))
+                    if (document.IsRemoved
+                        || (!hasBecomeDerived && !HasPositionChanged(oldGeometry, geometry)))
                     {
                         // AddCloudEvent does this for every other handler; the Document column is not
                         // change-tracked, so without it the update would be silently dropped.
@@ -954,6 +963,35 @@ namespace BuildingRegistry.Projections.Feed.BuildingUnitFeed
 
             throw new ArgumentOutOfRangeException(nameof(geometryMethod), geometryMethod, null);
         }
+
+        /// <summary>
+        /// Whether a re-expressed position differs, in Lambert 2008 and at centimetre precision, from the
+        /// Lambert 2008 position the feed already published for it. Any difference counts, a single
+        /// centimetre on one axis included: the API serves the new position, so the feed has to as well.
+        /// </summary>
+        /// <remarks>
+        /// Compared in Lambert 2008: that is the system the event store and the API now hold, and the
+        /// published Lambert 2008 value of a Lambert 72 position is the same transform rounded to
+        /// centimetres that <see cref="CreatePositionValues"/> writes, so this compares exactly what a
+        /// consumer has against what it would read from the API. Both sides are rounded to centimetres
+        /// before comparing so floating point noise below that is not mistaken for a change.
+        /// </remarks>
+        private static bool HasPositionChanged(Geometry oldPosition, Geometry newPosition)
+        {
+            var oldCoordinate = ToLambert2008(oldPosition).Coordinate;
+            var newCoordinate = ToLambert2008(newPosition).Coordinate;
+
+            return !Math.Round(oldCoordinate.X, 2).Equals(Math.Round(newCoordinate.X, 2))
+                   || !Math.Round(oldCoordinate.Y, 2).Equals(Math.Round(newCoordinate.Y, 2));
+        }
+
+        private static Geometry ToLambert2008(Geometry geometry)
+            => geometry.SRID switch
+            {
+                SystemReferenceId.SridLambert72 => geometry.TransformFromLambert72To08(roundingPrecision: 2),
+                SystemReferenceId.SridLambert2008 => geometry,
+                _ => throw new ArgumentOutOfRangeException(nameof(geometry), geometry, null)
+            };
 
         private static List<PointGeometrie> CreatePositionValues(Geometry geometry)
         {

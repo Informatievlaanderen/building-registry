@@ -339,6 +339,23 @@ set for this reason: same position write for both, version and method only for t
 derived. It stays rare — the aggregate only reclassifies a unit the centimetre rounding pushed outside
 its building — so this does not undo the point of the previous section.
 
+#### The building unit feed also publishes a derived unit whose centre moved
+
+A unit that was already derived is re-derived on the transformed geometry (see *A derived position is
+recomputed, not transformed*), and the result is not always the Lambert 2008 position the feed already
+published for it: the feed published the old position transformed and rounded, the centre is
+recomputed, and a derived position in the event store is not guaranteed to be the current centre to
+begin with. Left silent, a feed consumer would keep a position the API no longer serves.
+
+The building unit feed therefore compares, **in Lambert 2008**, the position it published (the old
+position transformed with centimetre rounding, exactly as `CreatePositionValues` writes it) against the
+new one, and produces a cloud event with the position attribute on **any** difference: both rounded to
+centimetres, a single centimetre on one axis is enough. Lambert 2008 is the system the event store and the
+API now hold, so it compares what the consumer has against what it would read. No tolerance is applied,
+in line with the tolerance rule rejected above: a one-centimetre difference is still a value the API
+serves differently, and a feed consumer has to end up with the same one. Only an identical position stays
+silent. Only the feed does this; the other projections already serve the new position.
+
 #### Nothing is published about a removed building or unit
 
 The CRS events reach removed buildings and removed units, unlike every other geometry event, and that
