@@ -111,8 +111,8 @@ namespace BuildingRegistry.Projections.Legacy.BuildingDetailV2
                     + "Lambert 2008, so it cannot be transformed into either.");
             }
 
-            SysGeometry = geometry.IsLambert72() ? geometry : geometry.EnsureLambert72();
-            SysGeometryLambert2008 = geometry.IsLambert08() ? geometry : geometry.EnsureLambert08();
+            SysGeometry = geometry.IsLambert72() ? geometry : geometry.EnsureLambert72(GeometryValidator.IsValid);
+            SysGeometryLambert2008 = geometry.IsLambert08() ? geometry : geometry.EnsureLambert08(GeometryValidator.IsValid);
         }
 
         /// <summary>
@@ -136,7 +136,7 @@ namespace BuildingRegistry.Projections.Legacy.BuildingDetailV2
                     + "Lambert 2008, so it cannot be transformed into either.");
             }
 
-            SysGeometryLambert2008 = geometry.IsLambert08() ? geometry : geometry.EnsureLambert08();
+            SysGeometryLambert2008 = geometry.IsLambert08() ? geometry : geometry.EnsureLambert08(GeometryValidator.IsValid);
         }
 
         /// <summary>

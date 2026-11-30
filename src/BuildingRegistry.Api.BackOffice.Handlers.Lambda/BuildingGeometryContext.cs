@@ -81,8 +81,8 @@
             }
 
             var matchingGeometry = useLambert2008
-                ? geometry.IsLambert08() ? geometry : geometry.EnsureLambert08()
-                : geometry.IsLambert72() ? geometry : geometry.EnsureLambert72();
+                ? geometry.IsLambert08() ? geometry : geometry.EnsureLambert08(GeometryValidator.IsValid)
+                : geometry.IsLambert72() ? geometry : geometry.EnsureLambert72(GeometryValidator.IsValid);
 
             return (matchingGeometry, matchingSrid, useLambert2008);
         }

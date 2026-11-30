@@ -49,8 +49,8 @@ namespace BuildingRegistry.Api.Oslo.Building.V2.Sync
                 }
 
                 return roundingPrecision.HasValue
-                    ? geometry.EnsureLambert08(roundingPrecision.Value)
-                    : geometry.EnsureLambert08();
+                    ? geometry.EnsureLambert08(roundingPrecision.Value, GeometryValidator.IsValid)
+                    : geometry.EnsureLambert08(GeometryValidator.IsValid);
             }
 
             if (geometry.IsLambert72())
@@ -58,7 +58,7 @@ namespace BuildingRegistry.Api.Oslo.Building.V2.Sync
                 return geometry;
             }
 
-            var lambert72 = geometry.EnsureLambert72();
+            var lambert72 = geometry.EnsureLambert72(GeometryValidator.IsValid);
 
             return roundingPrecision.HasValue
                 ? lambert72.RoundCoordinates(roundingPrecision.Value)

@@ -286,7 +286,7 @@ namespace BuildingRegistry.Projections.Wfs.BuildingV4
             return
                 geometry.IsLambert08()
                     ? new GrbPolygon(geometry)
-                    : new GrbPolygon((Polygon)geometry.EnsureLambert08());
+                    : new GrbPolygon((Polygon)geometry.EnsureLambert08(GeometryValidator.IsValid));
         }
 
         public static string MapGeometryMethod(BuildingGeometryMethod buildingGeometryMethod)

@@ -29,17 +29,30 @@ namespace BuildingRegistry.Tests.ProjectionTests.Wms
         public const int BuildingPersistentLocalId = 1;
 
         public static Envelope<BuildingWasPlannedV2> BuildingWasPlanned(string wkt, int srid)
+            => BuildingWasPlanned(GeometryHelper.CreateEwkbFromWkt(wkt, srid));
+
+        public static Envelope<BuildingWasPlannedV2> BuildingWasPlanned(ExtendedWkbGeometry extendedWkbGeometry)
         {
             var fixture = new Fixture();
             fixture.Customize(new InfrastructureCustomization());
 
             var @event = new BuildingWasPlannedV2(
                 new BuildingPersistentLocalId(BuildingPersistentLocalId),
-                GeometryHelper.CreateEwkbFromWkt(wkt, srid));
+                extendedWkbGeometry);
             ((ISetProvenance)@event).SetProvenance(fixture.Create<Provenance>());
 
             return new Envelope<BuildingWasPlannedV2>(new Envelope(@event, new Dictionary<string, object>()));
         }
+
+        /// <summary>
+        /// Building 6569506's Lambert 2008 outline: a ring touching itself to form a hole. See
+        /// <see cref="GeometryHelper.SelfTouchingPolygonLambert2008Ewkb"/>.
+        /// </summary>
+        public static ExtendedWkbGeometry SelfTouchingLambert2008()
+            => new(GeometryHelper.SelfTouchingPolygonLambert2008Ewkb);
+
+        public static ExtendedWkbGeometry SelfTouchingLambert72()
+            => ExtendedWkbGeometry.Create(GeometryHelper.SelfTouchingPolygon);
 
         /// <summary>
         /// WMS stores plain WKB, which carries no SRID: the reference system is the one the table's
@@ -86,6 +99,27 @@ namespace BuildingRegistry.Tests.ProjectionTests.Wms
                 });
         }
 
+        /// <summary>
+        /// A self-touching outline is OGC-invalid but a valid building outline, and has to be transformed
+        /// like any other rather than stored with its Lambert 2008 coordinates (building 6569506).
+        /// </summary>
+        [Fact]
+        public async Task WithSelfTouchingLambert2008Outline_ThenItIsStoredInLambert72()
+        {
+            await Sut
+                .Given(BuildingGeometryInEitherReferenceSystem.BuildingWasPlanned(BuildingGeometryInEitherReferenceSystem.SelfTouchingLambert2008()))
+                .Then(async ct =>
+                {
+                    var building = await ct.BuildingsV3.FindAsync(BuildingGeometryInEitherReferenceSystem.BuildingPersistentLocalId);
+
+                    building.Should().NotBeNull();
+                    var geometry = BuildingGeometryInEitherReferenceSystem.ReadAsStoredByTheComputedColumn(building!.Geometry!, SystemReferenceId.SridLambert72);
+
+                    geometry.Coordinates[0].X.Should().BeApproximately(125092.22, 0.01);
+                    geometry.Coordinates[0].Y.Should().BeApproximately(187513.69, 0.01);
+                });
+        }
+
         protected override BuildingV3Projections CreateProjection() => new BuildingV3Projections();
     }
 
@@ -113,6 +147,29 @@ namespace BuildingRegistry.Tests.ProjectionTests.Wms
 
                     geometry.Coordinates[0].X.Should().BeApproximately(641296.8, 0.01);
                     geometry.Coordinates[0].Y.Should().BeApproximately(685195.4, 0.01);
+                });
+        }
+
+        /// <summary>
+        /// The other direction of the self-touching case: a Lambert 72 outline whose ring touches itself to
+        /// form a hole has to land in Lambert 2008 as well.
+        /// </summary>
+        [Fact]
+        public async Task WithSelfTouchingLambert72Outline_ThenItIsStoredInLambert2008()
+        {
+            var expected = GeometryHelper.SelfTouchingPolygon.ToReferenceSystem(SystemReferenceId.SridLambert2008).Coordinates[0];
+
+            await Sut
+                .Given(BuildingGeometryInEitherReferenceSystem.BuildingWasPlanned(BuildingGeometryInEitherReferenceSystem.SelfTouchingLambert72()))
+                .Then(async ct =>
+                {
+                    var building = await ct.BuildingsV4.FindAsync(BuildingGeometryInEitherReferenceSystem.BuildingPersistentLocalId);
+
+                    building.Should().NotBeNull();
+                    var geometry = BuildingGeometryInEitherReferenceSystem.ReadAsStoredByTheComputedColumn(building!.Geometry!, SystemReferenceId.SridLambert2008);
+
+                    geometry.Coordinates[0].X.Should().BeApproximately(expected.X, 0.01);
+                    geometry.Coordinates[0].Y.Should().BeApproximately(expected.Y, 0.01);
                 });
         }
 

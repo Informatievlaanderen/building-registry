@@ -66,8 +66,8 @@
 
         private static Geometry ToMatchingCrs(Geometry geometry, int matchingSrid)
             => matchingSrid == SystemReferenceId.SridLambert2008
-                ? geometry.IsLambert08() ? geometry : geometry.EnsureLambert08()
-                : geometry.IsLambert72() ? geometry : geometry.EnsureLambert72();
+                ? geometry.IsLambert08() ? geometry : geometry.EnsureLambert08(GeometryValidator.IsValid)
+                : geometry.IsLambert72() ? geometry : geometry.EnsureLambert72(GeometryValidator.IsValid);
 
         private static double CalculateOverlap(Geometry building, Geometry parcel)
         {

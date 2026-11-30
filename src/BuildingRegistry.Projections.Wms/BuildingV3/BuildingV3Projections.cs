@@ -279,7 +279,7 @@ namespace BuildingRegistry.Projections.Wms.BuildingV3
             // one moves every vertex and so its area, so it is not rounded. See ADR 0005.
             if (!geometry.IsLambert72())
             {
-                geometry = (Polygon)geometry.EnsureLambert72();
+                geometry = (Polygon)geometry.EnsureLambert72(GeometryValidator.IsValid);
             }
 
             return geometry.AsBinary(); //asbinary is a must here since we are using a WKB and not EWKB

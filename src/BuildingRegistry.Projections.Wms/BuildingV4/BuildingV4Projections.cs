@@ -284,7 +284,7 @@ namespace BuildingRegistry.Projections.Wms.BuildingV4
             return
                 geometry.IsLambert08()
                     ? geometry.AsBinary()
-                    : ((Polygon)geometry.EnsureLambert08())
+                    : ((Polygon)geometry.EnsureLambert08(GeometryValidator.IsValid))
                         .AsBinary(); //asbinary is a must here since we are using a WKB and not EWKB
         }
 

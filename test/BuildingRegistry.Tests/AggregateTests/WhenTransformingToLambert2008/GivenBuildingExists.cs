@@ -188,6 +188,47 @@ namespace BuildingRegistry.Tests.AggregateTests.WhenTransformingToLambert2008
                         expectedCenter))));
         }
 
+        /// <summary>
+        /// An outline whose ring touches itself to form a hole is OGC-invalid, but a valid building outline
+        /// here (<see cref="GeometryValidator"/>) and accepted by every geometry command. The transformation
+        /// does not run that guard, so it has to carry such an outline over as one: re-expressed in Lambert
+        /// 2008, still self-touching, still accepted by the validator, with a derived position computed from it.
+        /// </summary>
+        [Fact]
+        public void WithSelfTouchingOutline_ThenItIsTransformedAndStaysValid()
+        {
+            var lambert72 = ExtendedWkbGeometry.Create(GeometryHelper.SelfTouchingPolygon);
+            var derivedUnit = Fixture.Create<BuildingUnitPersistentLocalId>();
+
+            ReadGeometry(lambert72).IsValid.Should().BeFalse("the case under test is an OGC-invalid outline");
+            GeometryValidator.IsValid(ReadGeometry(lambert72)).Should().BeTrue();
+
+            var buildingWasMigrated = new BuildingWasMigratedBuilder(Fixture)
+                .WithBuildingGeometry(new BuildingGeometry(lambert72, BuildingGeometryMethod.MeasuredByGrb))
+                .WithBuildingUnit(
+                    BuildingUnitStatus.Realized,
+                    derivedUnit,
+                    positionGeometryMethod: LegacyBuildingUnitPositionGeometryMethod.DerivedFromObject)
+                .Build();
+
+            var expectedGeometry = new BuildingGeometry(ToLambert2008(lambert72), BuildingGeometryMethod.MeasuredByGrb);
+
+            var building = new BuildingFactory(NoSnapshotStrategy.Instance).Create();
+            building.Initialize([buildingWasMigrated]);
+
+            building.TransformToLambert2008();
+
+            var transformed = ReadGeometry(building.BuildingGeometry.Geometry);
+            building.BuildingGeometry.Geometry.Should().Be(expectedGeometry.Geometry);
+            transformed.SRID.Should().Be(ExtendedWkbGeometry.SridLambert2008);
+            transformed.Coordinates.Should().HaveCount(ReadGeometry(lambert72).Coordinates.Length);
+            GeometryValidator.IsValid(transformed).Should().BeTrue();
+
+            var derived = building.BuildingUnits.Single(x => x.BuildingUnitPersistentLocalId == derivedUnit);
+            derived.BuildingUnitPosition.Geometry.Should().Be(expectedGeometry.Center);
+            building.BuildingGeometry.Contains(derived.BuildingUnitPosition.Geometry).Should().BeTrue();
+        }
+
         [Fact]
         public void WithAppointedBuildingUnit_ThenItsOwnPositionIsTransformed()
         {

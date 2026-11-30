@@ -284,7 +284,7 @@ namespace BuildingRegistry.Projections.Wfs.BuildingV3
             // one moves every vertex and so its area, so it is not rounded. See ADR 0005.
             if (!geometry.IsLambert72())
             {
-                geometry = (Polygon)geometry.EnsureLambert72();
+                geometry = (Polygon)geometry.EnsureLambert72(GeometryValidator.IsValid);
             }
 
             return new GrbPolygon(geometry);
