@@ -16,17 +16,17 @@
       },
       "Be.Vlaanderen.Basisregisters.GrAr.Contracts": {
         "type": "Direct",
-        "requested": "[26.3.0, )",
-        "resolved": "26.3.0",
-        "contentHash": "p0h5ELrdxdTULubxNYdwBzXl43ptAkW4G52P6LUrp3AMRSqI4Bp7PnBsHhonSSMJOJYe2f5PX5sjDQ9HkWSN+A=="
+        "requested": "[26.4.0, )",
+        "resolved": "26.4.0",
+        "contentHash": "bjlYDA1fQyK0CxoU6o8GoX7FFSn3w4eQBqEULwCyYuFoA+tE2jMx7gM2EIDfo4UWM9SxJT0e40/z5b4mP7iq/g=="
       },
       "Be.Vlaanderen.Basisregisters.GrAr.CrsTransform": {
         "type": "Direct",
-        "requested": "[26.3.0, )",
-        "resolved": "26.3.0",
-        "contentHash": "IC6BqrR1JF58GJGj3chFiyFzsl+qPDQIm4aAvhDEBJEImohU/LKRZSGeDklOlvf2EedbFkSbvEfsydLw1VF+GQ==",
+        "requested": "[26.4.0, )",
+        "resolved": "26.4.0",
+        "contentHash": "xgIOnki0f6ZHWc1yvzwqgLuXTwo/WOK+T3+iq0BnZojK2NOfqp1L3iufMqZqwq0dBYAa3oFWqPbzRpTPGJxC+A==",
         "dependencies": {
-          "Be.Vlaanderen.Basisregisters.GrAr.Common": "26.3.0",
+          "Be.Vlaanderen.Basisregisters.GrAr.Common": "26.4.0",
           "NetTopologySuite.Features": "2.2.0"
         }
       },
@@ -802,8 +802,8 @@
           "Be.Vlaanderen.Basisregisters.Crab": "[5.1.0, )",
           "Be.Vlaanderen.Basisregisters.EventHandling": "[7.1.0, )",
           "Be.Vlaanderen.Basisregisters.Generators.Guid.Deterministic": "[5.1.0, )",
-          "Be.Vlaanderen.Basisregisters.GrAr.CrsTransform": "[26.3.0, )",
-          "Be.Vlaanderen.Basisregisters.GrAr.Provenance": "[26.3.0, )",
+          "Be.Vlaanderen.Basisregisters.GrAr.CrsTransform": "[26.4.0, )",
+          "Be.Vlaanderen.Basisregisters.GrAr.Provenance": "[26.4.0, )",
           "Be.Vlaanderen.Basisregisters.Utilities.HexByteConvertor": "[5.1.0, )",
           "NetTopologySuite": "[2.6.0, )",
           "NodaTime": "[3.3.2, )"
@@ -825,8 +825,8 @@
         "type": "Project",
         "dependencies": {
           "Be.Vlaanderen.Basisregisters.EventHandling": "[7.1.0, )",
-          "Be.Vlaanderen.Basisregisters.GrAr.Common": "[26.3.0, )",
-          "Be.Vlaanderen.Basisregisters.GrAr.CrsTransform": "[26.3.0, )",
+          "Be.Vlaanderen.Basisregisters.GrAr.Common": "[26.4.0, )",
+          "Be.Vlaanderen.Basisregisters.GrAr.CrsTransform": "[26.4.0, )",
           "Be.Vlaanderen.Basisregisters.ProjectionHandling.Runner.SqlServer": "[16.0.0, )",
           "Be.Vlaanderen.Basisregisters.ProjectionHandling.SqlStreamStore.Autofac": "[16.0.0, )",
           "BuildingRegistry": "[1.0.0, )",
@@ -931,9 +931,9 @@
       },
       "Be.Vlaanderen.Basisregisters.GrAr.Common": {
         "type": "CentralTransitive",
-        "requested": "[26.3.0, )",
-        "resolved": "26.3.0",
-        "contentHash": "6Q2OQxI4ThgM0mZ60/R8HHAPdhVLFjPbpF7o2lVacuEK0Cd2qlElw+K12o94IENPF6aB4E0+1T5le7PxVIQJuw==",
+        "requested": "[26.4.0, )",
+        "resolved": "26.4.0",
+        "contentHash": "OaA/bBBgvUVxw9ZzXcVI3Usx5QD+7OHz4x9LVXX2MXNB8/BX/5kSTFga0cQo+TF4UdyOaxTVkDwQR0VHoFLjjQ==",
         "dependencies": {
           "Be.Vlaanderen.Basisregisters.AggregateSource": "11.0.0",
           "Be.Vlaanderen.Basisregisters.CommandHandling": "11.0.0",
@@ -943,13 +943,13 @@
       },
       "Be.Vlaanderen.Basisregisters.GrAr.Provenance": {
         "type": "CentralTransitive",
-        "requested": "[26.3.0, )",
-        "resolved": "26.3.0",
-        "contentHash": "oteLKn0rh/NmpHWmfkd3PhcM66l5hRwjr38OiFRym/NtpNkWVcJ8uM/4wpQvPdEVhvyiUvz1AP3sRZ88qTiLNA==",
+        "requested": "[26.4.0, )",
+        "resolved": "26.4.0",
+        "contentHash": "xD+zBTopKdjRAWjmHzYtILVpXengIqJjNgIvOfzBsfeXd0x1ujI79QbmJHZtwxKg7fqoU9G1a2KhObyFq6aIXg==",
         "dependencies": {
           "Be.Vlaanderen.Basisregisters.CommandHandling": "11.0.0",
           "Be.Vlaanderen.Basisregisters.Crab": "5.1.0",
-          "Be.Vlaanderen.Basisregisters.GrAr.Common": "26.3.0",
+          "Be.Vlaanderen.Basisregisters.GrAr.Common": "26.4.0",
           "Be.Vlaanderen.Basisregisters.Utilities.Rfc3339DateTimeOffset": "5.1.0",
           "CompareNETObjects": "4.84.0"
         }

@@ -136,13 +136,13 @@ namespace BuildingRegistry.Api.Oslo.Building.V3.Detail
                 GebouwStatusValue.Gerealiseerd,
                 new List<GebouwBestaatUitGebouweenheid>
                 {
-                    new GebouwBestaatUitGebouweenheid(OsloNamespaces.Gebouweenheid.ToPuri("1"), GebouweenheidStatusValue.Gerealiseerd, new Uri(string.Format(_responseOptions.GebouweenheidDetailUrl,"1"))),
-                    new GebouwBestaatUitGebouweenheid(OsloNamespaces.Gebouweenheid.ToPuri("2"), GebouweenheidStatusValue.Gerealiseerd, new Uri(string.Format(_responseOptions.GebouweenheidDetailUrl,"2")))
+                    new GebouwBestaatUitGebouweenheid("1", GebouweenheidStatusValue.Gerealiseerd, new Uri(string.Format(_responseOptions.GebouweenheidDetailUrl,"1"))),
+                    new GebouwBestaatUitGebouweenheid("2", GebouweenheidStatusValue.Gerealiseerd, new Uri(string.Format(_responseOptions.GebouweenheidDetailUrl,"2")))
                 },
                 new List<GebouwLigtOpPerceel>
                 {
-                    new GebouwLigtOpPerceel(OsloNamespaces.Perceel.ToPuri("11001B0008-00G002"), new Uri(string.Format(_responseOptions.PerceelUrl,"11001B0008-00G002"))),
-                    new GebouwLigtOpPerceel(OsloNamespaces.Perceel.ToPuri("11001B0008-00G003"), new Uri(string.Format(_responseOptions.PerceelUrl,"11001B0008-00G003")))
+                    new GebouwLigtOpPerceel("11001B0008-00G002", new Uri(string.Format(_responseOptions.PerceelUrl,"11001B0008-00G002"))),
+                    new GebouwLigtOpPerceel("11001B0008-00G003", new Uri(string.Format(_responseOptions.PerceelUrl,"11001B0008-00G003")))
                 });
         }
     }

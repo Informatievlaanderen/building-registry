@@ -65,10 +65,10 @@ namespace BuildingRegistry.Api.Oslo.BuildingUnit.V3.Detail
                     buildingUnit.Status.MapOslo(),
                     MapBuildingUnitFunction(buildingUnit.Function),
                     new GebouweenheidIsDeelVan(
-                        OsloNamespaces.Gebouw.ToPuri(buildingUnit.BuildingPersistentLocalId.ToString()),
+                        buildingUnit.BuildingPersistentLocalId.ToString(),
                         new Uri(string.Format(_responseOptions.Value.GebouwDetailUrl, buildingUnit.BuildingPersistentLocalId))),
                     addressPersistentLocalIds
-                        .Select(id => new GebouweenheidToegekendAdres(OsloNamespaces.Adres.ToPuri(id.ToString()), new Uri(string.Format(_responseOptions.Value.AdresUrl, id)))).ToList(),
+                        .Select(id => new GebouweenheidToegekendAdres(id.ToString(), new Uri(string.Format(_responseOptions.Value.AdresUrl, id)))).ToList(),
                     buildingUnit.HasDeviation),
                 buildingUnit.LastEventHash);
         }

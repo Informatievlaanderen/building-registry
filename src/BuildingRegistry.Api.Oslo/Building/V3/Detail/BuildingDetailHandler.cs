@@ -94,10 +94,10 @@ namespace BuildingRegistry.Api.Oslo.Building.V3.Detail
                         .OrderBy(x => x.BuildingUnitPersistentLocalId)
                         .Select(x =>
                             new GebouwBestaatUitGebouweenheid(
-                                OsloNamespaces.Gebouweenheid.ToPuri(x.BuildingUnitPersistentLocalId.ToString()),
+                                x.BuildingUnitPersistentLocalId.ToString(),
                                 x.Status.MapOslo(),
                                 new Uri(string.Format(_responseOptions.Value.GebouweenheidDetailUrl, x.BuildingUnitPersistentLocalId)))).ToList(),
-                    caPaKeys.Select(x => new GebouwLigtOpPerceel(OsloNamespaces.Perceel.ToPuri(x), new Uri(string.Format(_responseOptions.Value.PerceelUrl, x)))).ToList()),
+                    caPaKeys.Select(x => new GebouwLigtOpPerceel(x, new Uri(string.Format(_responseOptions.Value.PerceelUrl, x)))).ToList()),
                 building.LastEventHash);
         }
 

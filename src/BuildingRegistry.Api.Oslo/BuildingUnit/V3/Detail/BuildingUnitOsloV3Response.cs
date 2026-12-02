@@ -156,12 +156,12 @@ namespace BuildingRegistry.Api.Oslo.BuildingUnit.V3.Detail
                     PositieGeometrieMethode.AangeduidDoorBeheerder),
                 GebouweenheidStatusValue.Gerealiseerd,
                 GebouweenheidFunctieValue.GemeenschappelijkDeel,
-                new GebouweenheidIsDeelVan(OsloNamespaces.Gebouw.ToPuri("1"), new Uri(string.Format(_responseOptions.GebouwDetailUrl,"1"))),
+                new GebouweenheidIsDeelVan("1", new Uri(string.Format(_responseOptions.GebouwDetailUrl,"1"))),
                 new List<GebouweenheidToegekendAdres>
                 {
-                    new GebouweenheidToegekendAdres(OsloNamespaces.Adres.ToPuri("1"), new Uri(string.Format(_responseOptions.AdresUrl,"1"))),
-                    new GebouweenheidToegekendAdres(OsloNamespaces.Adres.ToPuri("7"), new Uri(string.Format(_responseOptions.AdresUrl,"7"))),
-                    new GebouweenheidToegekendAdres(OsloNamespaces.Adres.ToPuri("10"),new Uri(string.Format(_responseOptions.AdresUrl,"10")))
+                    new GebouweenheidToegekendAdres("1", new Uri(string.Format(_responseOptions.AdresUrl,"1"))),
+                    new GebouweenheidToegekendAdres("7", new Uri(string.Format(_responseOptions.AdresUrl,"7"))),
+                    new GebouweenheidToegekendAdres("10",new Uri(string.Format(_responseOptions.AdresUrl,"10")))
                 },
                 false
             );
