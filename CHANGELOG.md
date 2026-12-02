@@ -1,3 +1,10 @@
+## [6.6.4](https://github.com/informatievlaanderen/building-registry/compare/v6.6.3...v6.6.4) (2026-12-02)
+
+
+### Bug Fixes
+
+* **oslo:** bump packages + add objectId ([57c4967](https://github.com/informatievlaanderen/building-registry/commit/57c4967c612bc35932519f5885bf554c5569da1f))
+
 ## [6.6.3](https://github.com/informatievlaanderen/building-registry/compare/v6.6.2...v6.6.3) (2026-11-30)
 
 
