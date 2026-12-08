@@ -54,6 +54,7 @@ namespace BuildingRegistry.Consumer.Read.Parcel.Infrastructure
             migratorOptions = migratorOptions.UseLoggerFactory(loggerFactory);
 
             await using var migrator = new ConsumerParcelContext(migratorOptions.Options);
+            migrator.Database.SetCommandTimeout(TimeSpan.FromMinutes(10));
             await migrator.Database.MigrateAsync(cancellationToken);
         }
     }
