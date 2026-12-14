@@ -64,6 +64,11 @@ namespace BuildingRegistry.Projections.Legacy.Migrations
                     b.Property<string>("LastEventHash")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("MissingLambert2008")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("bit")
+                        .HasComputedColumnSql("CAST(CASE WHEN [IsRemoved] = 0 AND [SysGeometry] IS NOT NULL AND [SysGeometryLambert2008] IS NULL THEN 1 ELSE 0 END AS bit)", true);
+
                     b.Property<string>("StatusAsString")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)")
@@ -84,6 +89,8 @@ namespace BuildingRegistry.Projections.Legacy.Migrations
                     SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("PersistentLocalId"));
 
                     b.HasIndex("IsRemoved");
+
+                    b.HasIndex("MissingLambert2008");
 
                     b.HasIndex("StatusAsString");
 

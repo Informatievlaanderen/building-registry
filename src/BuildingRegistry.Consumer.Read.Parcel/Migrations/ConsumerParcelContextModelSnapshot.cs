@@ -111,6 +111,11 @@ namespace BuildingRegistry.Consumer.Read.Parcel.Migrations
                     b.Property<bool>("IsRemoved")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("MissingLambert2008")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("bit")
+                        .HasComputedColumnSql("CAST(CASE WHEN [IsRemoved] = 0 AND [GeometryLambert2008] IS NULL THEN 1 ELSE 0 END AS bit)", true);
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -120,6 +125,8 @@ namespace BuildingRegistry.Consumer.Read.Parcel.Migrations
                     SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("ParcelId"));
 
                     b.HasIndex("CaPaKey");
+
+                    b.HasIndex("MissingLambert2008");
 
                     b.ToTable("ParcelItemsWithCount", "BuildingRegistryConsumerReadParcel");
                 });

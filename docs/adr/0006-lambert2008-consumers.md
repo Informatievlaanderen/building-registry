@@ -265,6 +265,21 @@ The building probe also has to ignore rows whose `SysGeometry` is itself null. B
 not a polygon — imported multipolygons — have stored null there all along and are matchable in neither
 system; counting them as "not converted yet" would leave the guard tripped for good.
 
+#### Both probes are index seeks, not scans
+
+Memoizing per process was not enough for the BackOffice Lambda: every cold start paid for the probe again,
+and testing two `geometry` columns for NULL cannot use any index, so it was a full scan of
+`BuildingDetailsV2`. Once `Lambert2008ConversionCompleted` was switched on, planning a building intermittently
+timed out on that scan. `BuildingDetailsV2.MissingLambert2008` now holds the predicate as a persisted
+computed `bit` column, `IX_BuildingDetailsV2_MissingLambert2008` indexes it, and both probes
+(`LegacyContext` and the Lambda's `BuildingGeometryContext`) seek on it. A filtered index was not an option:
+filtered index predicates cannot reference spatial columns. The SQL and the entity getters must stay
+identical; the getters exist so EF InMemory tests see the same value.
+
+The parcel probe had the same cost on every cold start and got the same treatment:
+`ParcelItemsWithCount.MissingLambert2008` (`IsRemoved = 0 AND GeometryLambert2008 IS NULL`; `Geometry` is
+never null there) with `IX_ParcelItemsWithCount_MissingLambert2008`, read by `ConsumerParcelContext`.
+
 #### Ensure* mutates a geometry it cannot transform
 
 `EnsureLambert08` does not transform a geometry outside the Flanders envelope. It returns **the same

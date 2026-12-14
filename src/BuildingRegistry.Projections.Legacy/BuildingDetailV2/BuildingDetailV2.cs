@@ -30,6 +30,21 @@ namespace BuildingRegistry.Projections.Legacy.BuildingDetailV2
         /// was added, and for the same non-polygons <see cref="SysGeometry"/> is null for. See ADR 0006.</summary>
         public Geometry? SysGeometryLambert2008 { get; private set; }
 
+        /// <summary>
+        /// Whether this building still lacks its Lambert 2008 outline: a persisted computed column
+        /// (<see cref="BuildingDetailItemConfiguration.MissingLambert2008Sql"/>) with an index on it, so
+        /// <see cref="LegacyContext.HasIncompleteLambert2008Geometry"/> is an index seek instead of a scan of
+        /// both geometry columns. The scan is what used to time out cold-started Lambdas. See ADR 0006.
+        ///
+        /// The getter repeats the SQL so providers that do not evaluate computed columns (EF InMemory in
+        /// tests) see the same value. SQL Server computes the stored one; nothing ever writes it.
+        /// </summary>
+        public bool MissingLambert2008
+        {
+            get => !IsRemoved && SysGeometry is not null && SysGeometryLambert2008 is null;
+            private set { }
+        }
+
         public BuildingStatus Status
         {
             get => BuildingStatus.Parse(StatusAsString);
@@ -168,6 +183,14 @@ namespace BuildingRegistry.Projections.Legacy.BuildingDetailV2
     public class BuildingDetailItemConfiguration : IEntityTypeConfiguration<BuildingDetailItemV2>
     {
         internal const string TableName = "BuildingDetailsV2";
+
+        /// <summary>
+        /// Must stay identical to the getter of <see cref="BuildingDetailItemV2.MissingLambert2008"/>. Only
+        /// <c>IS NULL</c> tests on the geometry columns, so it is deterministic and precise, which SQL Server
+        /// requires to persist and index it.
+        /// </summary>
+        public const string MissingLambert2008Sql =
+            "CAST(CASE WHEN [IsRemoved] = 0 AND [SysGeometry] IS NOT NULL AND [SysGeometryLambert2008] IS NULL THEN 1 ELSE 0 END AS bit)";
         public static readonly string ProjectionStateName = typeof(BuildingDetailV2Projections).FullName!;
 
         public void Configure(EntityTypeBuilder<BuildingDetailItemV2> b)
@@ -189,6 +212,10 @@ namespace BuildingRegistry.Projections.Legacy.BuildingDetailV2
 
             b.Property(p => p.SysGeometry).HasColumnType("sys.geometry");
             b.Property(p => p.SysGeometryLambert2008).HasColumnType("sys.geometry");
+
+            b.Property(p => p.MissingLambert2008)
+                .HasComputedColumnSql(MissingLambert2008Sql, stored: true);
+            b.HasIndex(p => p.MissingLambert2008);
 
             b.Property(p => p.IsRemoved);
 

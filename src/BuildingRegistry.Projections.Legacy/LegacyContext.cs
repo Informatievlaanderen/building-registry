@@ -44,11 +44,14 @@ namespace BuildingRegistry.Projections.Legacy
         ///
         /// Synchronous because the matching path that calls it is synchronous end to end; blocking on an
         /// asynchronous version from there would be sync-over-async for no gain.
+        ///
+        /// Reads the indexed <see cref="BuildingDetailItemV2.MissingLambert2008"/> column, which carries
+        /// exactly this predicate, rather than testing the geometry columns themselves: that was a full scan.
         /// </summary>
         public bool HasIncompleteLambert2008Geometry()
             => BuildingDetailsV2
                 .AsNoTracking()
-                .Any(x => !x.IsRemoved && x.SysGeometry != null && x.SysGeometryLambert2008 == null);
+                .Any(x => x.MissingLambert2008);
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
