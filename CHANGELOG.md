@@ -1,3 +1,15 @@
+## [6.6.5](https://github.com/informatievlaanderen/building-registry/compare/v6.6.4...v6.6.5) (2026-12-14)
+
+
+### Bug Fixes
+
+* **consumer-parcel:** add migrator timeout ([48cdb04](https://github.com/informatievlaanderen/building-registry/commit/48cdb04e477419aeb8e6c1dafe323636a8b9640f))
+
+
+### Performance Improvements
+
+* **lambda:** add persisted column to check if LB08 is missing ([57de2d1](https://github.com/informatievlaanderen/building-registry/commit/57de2d136767ec656f225bd360c9d9ef479b2e88))
+
 ## [6.6.4](https://github.com/informatievlaanderen/building-registry/compare/v6.6.3...v6.6.4) (2026-12-02)
 
 
