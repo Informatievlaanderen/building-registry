@@ -30,6 +30,17 @@
 
         public bool IsRemoved { get; init; }
 
+        /// <summary>
+        /// The indexed, persisted computed column on <c>BuildingDetailsV2</c> that marks a building still
+        /// missing its Lambert 2008 outline; the readiness probe seeks on it. The getter repeats the SQL so
+        /// providers that do not evaluate computed columns (EF InMemory in tests) agree. See ADR 0006.
+        /// </summary>
+        public bool MissingLambert2008
+        {
+            get => !IsRemoved && SysGeometry is not null && SysGeometryLambert2008 is null;
+            private init { }
+        }
+
         private BuildingGeometryData()
         { }
 

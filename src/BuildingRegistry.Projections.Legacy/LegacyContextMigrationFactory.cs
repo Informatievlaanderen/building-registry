@@ -1,5 +1,6 @@
 namespace BuildingRegistry.Projections.Legacy
 {
+    using System;
     using Be.Vlaanderen.Basisregisters.ProjectionHandling.Runner.SqlServer;
     using Infrastructure;
     using Microsoft.EntityFrameworkCore;
@@ -25,6 +26,10 @@ namespace BuildingRegistry.Projections.Legacy
         {
             base.ConfigureSqlServerOptions(sqlServerOptions);
             sqlServerOptions.UseNetTopologySuite();
+
+            // AddMissingLambert2008 adds a persisted computed column, which writes every row of
+            // BuildingDetailsV2; the default 30 s is not enough for that table.
+            sqlServerOptions.CommandTimeout((int)TimeSpan.FromMinutes(10).TotalSeconds);
         }
     }
 }

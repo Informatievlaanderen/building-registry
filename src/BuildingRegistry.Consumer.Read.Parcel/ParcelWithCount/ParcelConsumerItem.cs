@@ -27,6 +27,21 @@
 
         public bool IsRemoved { get; set; }
 
+        /// <summary>
+        /// Whether this parcel still lacks its Lambert 2008 geometry: a persisted computed column
+        /// (<see cref="ParcelConsumerItemConfiguration.MissingLambert2008Sql"/>) with an index on it, so
+        /// <see cref="ConsumerParcelContext.HasIncompleteLambert2008Geometry"/> is an index seek instead of a
+        /// scan of the geometry column on every cold start. See ADR 0006.
+        ///
+        /// The getter repeats the SQL so providers that do not evaluate computed columns (EF InMemory in
+        /// tests) see the same value. SQL Server computes the stored one; nothing ever writes it.
+        /// </summary>
+        public bool MissingLambert2008
+        {
+            get => !IsRemoved && GeometryLambert2008 is null;
+            private set { }
+        }
+
         //Needed for EF
         private ParcelConsumerItem()
         {
@@ -138,6 +153,14 @@
     {
         public const string TableName = "ParcelItemsWithCount";
 
+        /// <summary>
+        /// Must stay identical to the getter of <see cref="ParcelConsumerItem.MissingLambert2008"/>. Only an
+        /// <c>IS NULL</c> test on the geometry column, so it is deterministic and precise, which SQL Server
+        /// requires to persist and index it.
+        /// </summary>
+        public const string MissingLambert2008Sql =
+            "CAST(CASE WHEN [IsRemoved] = 0 AND [GeometryLambert2008] IS NULL THEN 1 ELSE 0 END AS bit)";
+
         public void Configure(EntityTypeBuilder<ParcelConsumerItem> builder)
         {
             builder.ToTable(TableName, Schema.ConsumerReadParcel)
@@ -149,6 +172,10 @@
             builder.Property(x => x.ExtendedWkbGeometry);
             builder.Property(p => p.Geometry).HasColumnType("sys.geometry");
             builder.Property(p => p.GeometryLambert2008).HasColumnType("sys.geometry");
+
+            builder.Property(p => p.MissingLambert2008)
+                .HasComputedColumnSql(MissingLambert2008Sql, stored: true);
+            builder.HasIndex(p => p.MissingLambert2008);
 
             builder
                 .Property(x => x.Status)

@@ -60,6 +60,11 @@
             modelBuilder.Entity<BuildingGeometryData>()
                 .Property(x => x.SysGeometryLambert2008)
                 .HasColumnType("sys.geometry");
+
+            // Computed and owned by Projections.Legacy's migration; this context only ever reads it.
+            modelBuilder.Entity<BuildingGeometryData>()
+                .Property(x => x.MissingLambert2008)
+                .ValueGeneratedOnAddOrUpdate();
         }
 
         /// <summary>
@@ -91,7 +96,7 @@
         private bool HasIncompleteLambert2008Geometry()
             => BuildingGeometries
                 .AsNoTracking()
-                .Any(x => !x.IsRemoved && x.SysGeometry != null && x.SysGeometryLambert2008 == null);
+                .Any(x => x.MissingLambert2008);
 
         public ICollection<BuildingGeometryData> GetOverlappingBuildings(
             BuildingPersistentLocalId buildingPersistentLocalId,

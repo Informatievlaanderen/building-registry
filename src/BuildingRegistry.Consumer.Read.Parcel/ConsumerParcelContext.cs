@@ -104,10 +104,12 @@
         public bool HasIncompleteLambert2008GeometrySynchronously()
             => ParcelsMissingLambert2008Geometry.Any();
 
+        /// <summary>Seeks on the indexed <see cref="ParcelConsumerItem.MissingLambert2008"/> column, which
+        /// carries exactly this predicate; testing the geometry column itself was a full scan.</summary>
         private IQueryable<ParcelConsumerItem> ParcelsMissingLambert2008Geometry
             => ParcelConsumerItemsWithCount
                 .AsNoTracking()
-                .Where(x => !x.IsRemoved && x.GeometryLambert2008 == null);
+                .Where(x => x.MissingLambert2008);
     }
 
     public class ConsumerContextFactory : IDesignTimeDbContextFactory<ConsumerParcelContext>
