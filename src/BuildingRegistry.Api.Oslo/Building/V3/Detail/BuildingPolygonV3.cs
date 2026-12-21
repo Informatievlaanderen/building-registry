@@ -13,15 +13,21 @@ namespace BuildingRegistry.Api.Oslo.Building.V3.Detail
     public class BuildingPolygonV3
     {
         /// <summary>
+        /// Linked data type van de geometrie.
+        /// </summary>
+        [JsonProperty(PropertyName = "@type", Required = Required.DisallowNull, Order = 0)]
+        public string Type => "2DGebouwgeometrie";
+
+        /// <summary>
         /// De geometrie.
         /// </summary>
-        [JsonProperty(PropertyName = "geometrie", Order = 0)]
+        [JsonProperty(PropertyName = "geometrie", Order = 1)]
         public List<PolygonGeometrie> Geometry { get; set; }
 
         /// <summary>
         /// De gebruikte methode om de positie te bepalen.
         /// </summary>
-        [JsonProperty(PropertyName = "methode", Order = 1, Required = Required.DisallowNull)]
+        [JsonProperty(PropertyName = "methode", Order = 2, Required = Required.DisallowNull)]
         public GebouwPositieGeometrieMethodeV3 GeometryMethod { get; set; }
 
         public BuildingPolygonV3(List<PolygonGeometrie> geometries, GebouwGeometrieMethode geometryMethod)
