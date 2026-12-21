@@ -6,6 +6,7 @@ namespace BuildingRegistry.Consumer.Address.Projections
     using System.Threading;
     using System.Threading.Tasks;
     using Api.BackOffice.Abstractions;
+    using Autofac;
     using Be.Vlaanderen.Basisregisters.CommandHandling.Idempotency;
     using Be.Vlaanderen.Basisregisters.GrAr.Contracts.AddressRegistry;
     using Be.Vlaanderen.Basisregisters.GrAr.Provenance;
@@ -21,9 +22,15 @@ namespace BuildingRegistry.Consumer.Address.Projections
     {
         private readonly IDbContextFactory<BackOfficeContext> _backOfficeContextFactory;
 
+        /// <param name="lifetimeScope">
+        /// The scope the buildings are read from. A new child scope is started for every message, because a
+        /// repository returns an aggregate it already loaded from its unit of work instead of reading the
+        /// stream again. A single IBuildings for the consumer's lifetime would return a building as it was the
+        /// first time it was read, ignoring every command handled since.
+        /// </param>
         public CommandHandlingKafkaProjection(
             IDbContextFactory<BackOfficeContext> backOfficeContextFactory,
-            IBuildings buildings)
+            ILifetimeScope lifetimeScope)
         {
             _backOfficeContextFactory = backOfficeContextFactory;
 
@@ -317,6 +324,10 @@ namespace BuildingRegistry.Consumer.Address.Projections
                         .Where(x => commandBuildingPersistentLocalIds.Contains(x.BuildingPersistentLocalId))
                         .ToListAsync(cancellationToken: ct))
                     .ToList();
+
+                // Read each building as the commands above left it, not from a cache (see the constructor).
+                await using var buildingsScope = lifetimeScope.BeginLifetimeScope();
+                var buildings = buildingsScope.Resolve<IBuildings>();
 
                 foreach (var readdressAddressedCommand in commandByBuildings.Values)
                 {

@@ -18,7 +18,6 @@ namespace BuildingRegistry.Consumer.Address
         private readonly ILifetimeScope _lifetimeScope;
         private readonly IHostApplicationLifetime _hostApplicationLifetime;
         private readonly IDbContextFactory<BackOfficeContext> _backOfficeContextFactory;
-        private readonly IBuildings _buildings;
         private readonly ILoggerFactory _loggerFactory;
         private readonly IIdempotentConsumer<ConsumerAddressContext> _kafkaIdemIdempotencyConsumer;
         private readonly ILogger<ConsumerAddress> _logger;
@@ -27,14 +26,12 @@ namespace BuildingRegistry.Consumer.Address
             ILifetimeScope lifetimeScope,
             IHostApplicationLifetime hostApplicationLifetime,
             IDbContextFactory<BackOfficeContext> backOfficeContextFactory,
-            IBuildings buildings,
             ILoggerFactory loggerFactory,
             IIdempotentConsumer<ConsumerAddressContext> kafkaIdemIdempotencyConsumer)
         {
             _lifetimeScope = lifetimeScope;
             _hostApplicationLifetime = hostApplicationLifetime;
             _backOfficeContextFactory = backOfficeContextFactory;
-            _buildings = buildings;
             _loggerFactory = loggerFactory;
             _kafkaIdemIdempotencyConsumer = kafkaIdemIdempotencyConsumer;
 
@@ -49,7 +46,7 @@ namespace BuildingRegistry.Consumer.Address
 
             var commandHandlingProjector = new ConnectedProjector<CommandHandler>(
                 Resolve.WhenEqualToHandlerMessageType(
-                    new CommandHandlingKafkaProjection(_backOfficeContextFactory, _buildings).Handlers));
+                    new CommandHandlingKafkaProjection(_backOfficeContextFactory, _lifetimeScope).Handlers));
 
             var commandHandler = new CommandHandler(_lifetimeScope, _loggerFactory);
 

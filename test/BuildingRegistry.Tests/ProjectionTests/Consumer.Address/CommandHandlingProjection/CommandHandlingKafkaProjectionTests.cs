@@ -5,6 +5,7 @@ namespace BuildingRegistry.Tests.ProjectionTests.Consumer.Address.CommandHandlin
     using System.Threading;
     using System.Threading.Tasks;
     using Api.BackOffice.Abstractions;
+    using Autofac;
     using AutoFixture;
     using Be.Vlaanderen.Basisregisters.GrAr.Contracts.AddressRegistry;
     using Be.Vlaanderen.Basisregisters.GrAr.Provenance;
@@ -719,7 +720,8 @@ namespace BuildingRegistry.Tests.ProjectionTests.Consumer.Address.CommandHandlin
             factoryMock
                 .Setup(x => x.CreateDbContextAsync(CancellationToken.None))
                 .Returns(Task.FromResult<BackOfficeContext>(_fakeBackOfficeContext));
-            return new CommandHandlingKafkaProjection(factoryMock.Object, _buildings.Object);
+            var buildingsScope = Container.BeginLifetimeScope(builder => builder.RegisterInstance(_buildings.Object).As<IBuildings>());
+            return new CommandHandlingKafkaProjection(factoryMock.Object, buildingsScope);
         }
     }
 
