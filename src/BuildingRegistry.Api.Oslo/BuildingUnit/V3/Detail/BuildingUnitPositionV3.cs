@@ -12,15 +12,21 @@ namespace BuildingRegistry.Api.Oslo.BuildingUnit.V3.Detail
     public class BuildingUnitPositionV3
     {
         /// <summary>
+        /// Linked data type van de geometrie.
+        /// </summary>
+        [JsonProperty(PropertyName = "@type", Required = Required.DisallowNull, Order = 0)]
+        public string Type => "GeografischePositie";
+
+        /// <summary>
         /// De geometrie.
         /// </summary>
-        [JsonProperty(PropertyName = "geometrie", Order = 0)]
+        [JsonProperty(PropertyName = "geometrie", Order = 1)]
         public List<PointGeometrie> Geometry { get; set; }
 
         /// <summary>
         /// De geometriemethode van de gebouweenheidpositie.
         /// </summary>
-        [JsonProperty(PropertyName = "methode", Order = 1, Required = Required.DisallowNull)]
+        [JsonProperty(PropertyName = "methode", Order = 2, Required = Required.DisallowNull)]
         public GebouweenheidPositieGeometrieMethodeV3 GeometryMethod { get; set; }
 
         public BuildingUnitPositionV3(List<PointGeometrie> geometries, PositieGeometrieMethode geometryMethod)
