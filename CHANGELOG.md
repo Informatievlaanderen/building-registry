@@ -1,3 +1,10 @@
+## [6.6.6](https://github.com/informatievlaanderen/building-registry/compare/v6.6.5...v6.6.6) (2026-12-21)
+
+
+### Bug Fixes
+
+* **consumer:** correct consuming address cache buildings GAWR-7940 ([bea9af5](https://github.com/informatievlaanderen/building-registry/commit/bea9af5edc0a12d6f55c9270f04ee416092fdcfb))
+
 ## [6.6.5](https://github.com/informatievlaanderen/building-registry/compare/v6.6.4...v6.6.5) (2026-12-14)
 
 
